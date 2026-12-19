@@ -23,26 +23,78 @@
         <h2>Welcome Back</h2>
         <p>Log in to explore and book amazing events!</p>
 
-        <form th:action="@{/login}" method="post" th:object="${loginDTO}">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <form id="loginForm">
             <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
-                <input name="username" type="text" class="form-control" id="username" placeholder="Enter username"
-                       required>
+                <input name="username" type="text" class="form-control"
+                       id="username" placeholder="Enter username" required>
             </div>
 
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
-                <input name="password" type="password" class="form-control" id="password" placeholder="Enter password"
-                       required>
+                <input name="password" type="password" class="form-control"
+                       id="password" placeholder="Enter password" required>
             </div>
 
-            <div th:if="${param.error}" class="text-danger mb-3">
-                Invalid username or password.
-            </div>
+            <div id="errorMessage" class="text-danger mb-3"></div>
 
             <button type="submit" class="btn btn-success w-100">Login</button>
         </form>
+
+        <script>
+            document.getElementById("loginForm").addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                const username = document.getElementById("username").value;
+                const password = document.getElementById("password").value;
+
+                try {
+                    const response = await fetch("/api/auth/login", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({ username, password })
+                    });
+
+                    if (!response.ok) {
+                        document.getElementById("errorMessage").textContent =
+                            "Invalid username or password.";
+                        return;
+                    }
+
+                    const data = await response.json();
+
+                    localStorage.setItem("token", data.token);
+
+                    window.location.href = "/home";
+
+                } catch (error) {
+                    document.getElementById("errorMessage").textContent =
+                        "Something went wrong. Please try again.";
+                }
+            });
+        </script>
+
+<!--        <form th:action="@{/login}" method="post" th:object="${loginDTO}">-->
+<!--            <div class="mb-3">-->
+<!--                <label for="username" class="form-label">Username</label>-->
+<!--                <input name="username" type="text" class="form-control" id="username" placeholder="Enter username"-->
+<!--                       required>-->
+<!--            </div>-->
+
+<!--            <div class="mb-3">-->
+<!--                <label for="password" class="form-label">Password</label>-->
+<!--                <input name="password" type="password" class="form-control" id="password" placeholder="Enter password"-->
+<!--                       required>-->
+<!--            </div>-->
+
+<!--            <div th:if="${param.error}" class="text-danger mb-3">-->
+<!--                Invalid username or password.-->
+<!--            </div>-->
+
+<!--            <button type="submit" class="btn btn-success w-100">Login</button>-->
+<!--        </form>-->
 
         <p class="mt-3">Don’t have an account? <a th:href="@{/register}">Register here</a></p>
     </div>
