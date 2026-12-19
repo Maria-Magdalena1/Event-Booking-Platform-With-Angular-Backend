@@ -58,34 +58,34 @@ public class IndexController {
         return mav;
     }
 
-    @PostMapping("/register")
-    public ModelAndView register(@Valid @ModelAttribute("registerRequest") UserRegistrationDTO userDTO,
-                                 BindingResult bindingResult,
-                                 RedirectAttributes redirectAttributes) {
-
-        ModelAndView mav = new ModelAndView("register");
-
-        if (!userDTO.getPassword().equals(userDTO.getConfirmPassword())) {
-            bindingResult.rejectValue("confirmPassword", "error.userDTO", "Passwords do not match");
-        }
-
-        if (bindingResult.hasErrors()) {
-            return mav;
-        }
-
-        try {
-            User user = userService.register(userDTO);
-            analyticsClient.addUser(userService.mapToAnalyticDTO(user));
-        } catch (UsernameTakenException e) {
-            bindingResult.rejectValue("username", "error.userDTO", "Username taken");
-            return mav;
-        } catch (EmailRegisteredException e) {
-            bindingResult.rejectValue("email", "error.userDTO", "Email already taken");
-            return mav;
-        }
-        redirectAttributes.addFlashAttribute("registrationSuccessful", "Registration Successful");
-        return new ModelAndView("redirect:/login");
-    }
+//    @PostMapping("/register")
+//    public ModelAndView register(@Valid @ModelAttribute("registerRequest") UserRegistrationDTO userDTO,
+//                                 BindingResult bindingResult,
+//                                 RedirectAttributes redirectAttributes) {
+//
+//        ModelAndView mav = new ModelAndView("register");
+//
+//        if (!userDTO.getPassword().equals(userDTO.getConfirmPassword())) {
+//            bindingResult.rejectValue("confirmPassword", "error.userDTO", "Passwords do not match");
+//        }
+//
+//        if (bindingResult.hasErrors()) {
+//            return mav;
+//        }
+//
+//        try {
+//            User user = userService.register(userDTO);
+//            analyticsClient.addUser(userService.mapToAnalyticDTO(user));
+//        } catch (UsernameTakenException e) {
+//            bindingResult.rejectValue("username", "error.userDTO", "Username taken");
+//            return mav;
+//        } catch (EmailRegisteredException e) {
+//            bindingResult.rejectValue("email", "error.userDTO", "Email already taken");
+//            return mav;
+//        }
+//        redirectAttributes.addFlashAttribute("registrationSuccessful", "Registration Successful");
+//        return new ModelAndView("redirect:/login");
+//    }
 
     @GetMapping("/home")
     public ModelAndView homePage(@AuthenticationPrincipal UserData userData) {
