@@ -64,7 +64,7 @@ public class WebConfiguration {
 
                 .authorizeHttpRequests(auth -> auth
                                 .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                                .requestMatchers("/", "auth/login","auth/register", "/events", "/api/auth/**","/favicon.ico").permitAll()
+                                .requestMatchers("/", "/auth/login","/auth/register", "/events", "/api/auth/**","/favicon.ico").permitAll()
                                 .requestMatchers(
                                         "/book/**",
                                         "/user/**",
