@@ -5,6 +5,7 @@ import main.services.UserService;
 import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -63,15 +64,16 @@ public class WebConfiguration {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-                                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                                .requestMatchers("/", "/auth/login","/auth/register", "/events", "/api/auth/**","/favicon.ico").permitAll()
-                                .requestMatchers(
-                                        "/book/**",
-                                        "/user/**",
-                                        "/profile/**",
-                                        "/home"
-                                ).authenticated()
-                                .anyRequest().authenticated()
+                        .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                        .requestMatchers("/", "/auth/login", "/auth/register", "/events", "/api/auth/**", "/favicon.ico").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/events").permitAll()//shte vidim moje i da go mahna
+                        .requestMatchers(
+                                "/book/**",
+                                "/user/**",
+                                "/profile/**",
+                                "/home"
+                        ).authenticated()
+                        .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(

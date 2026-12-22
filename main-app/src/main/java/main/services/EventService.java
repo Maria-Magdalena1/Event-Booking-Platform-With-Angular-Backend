@@ -6,16 +6,13 @@ import main.entities.Event;
 import main.entities.User;
 import main.exceptions.EventNotFoundException;
 import lombok.RequiredArgsConstructor;
-import main.web.dto.EditEventDTO;
-import main.web.dto.EventAnalyticsDTO;
-import main.web.dto.UserDTO;
+import main.web.dto.*;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import main.repositories.EventRepository;
-import main.web.dto.EventDTO;
 
-import java.nio.file.AccessDeniedException;
+import org.springframework.security.access.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -132,6 +129,59 @@ public class EventService {
                 .creator(creatorDto)
                 .startDate(event.getStartDate())
                 .endDate(event.getEndDate())
+                .build();
+    }
+
+    public EventPageDTO mapToEventPageDTO(Event event) {
+
+        UserDTO creatorDto = null;
+        if (event.getCreator() != null) {
+            creatorDto = new UserDTO(
+                    event.getCreator().getId(),
+                    event.getCreator().getUsername(),
+                    event.getCreator().getEmail(),
+                    event.getCreator().getRole().name(),
+                    event.getCreator().getName(),
+                    event.getCreator().getAge(),
+                    event.getCreator().getCreatedAt()
+            );
+        }
+
+        return EventPageDTO.builder()
+                .id(event.getId())
+                .name(event.getName())
+                .venue(event.getVenue())
+                .location(event.getLocation())
+                .price(event.getPrice())
+                .availableSeats(event.getAvailableSeats())
+                .creator(creatorDto)
+                .build();
+    }
+
+    public EventDetailsDTO mapToEventDetailsDTO(Event event) {
+        UserDTO creatorDto = null;
+        if (event.getCreator() != null) {
+            creatorDto = new UserDTO(
+                    event.getCreator().getId(),
+                    event.getCreator().getUsername(),
+                    event.getCreator().getEmail(),
+                    event.getCreator().getRole().name(),
+                    event.getCreator().getName(),
+                    event.getCreator().getAge(),
+                    event.getCreator().getCreatedAt()
+            );
+        }
+
+        return EventDetailsDTO.builder()
+                .id(event.getId())
+                .name(event.getName())
+                .venue(event.getVenue())
+                .location(event.getLocation())
+                .price(event.getPrice())
+                .startDate(event.getStartDate())
+                .endDate(event.getEndDate())
+                .availableSeats(event.getAvailableSeats())
+                .creator(creatorDto)
                 .build();
     }
 
