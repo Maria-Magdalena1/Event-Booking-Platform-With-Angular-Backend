@@ -1,6 +1,8 @@
 package main;
 
+import main.security.JwtService;
 import main.services.AdminDashboardService;
+import main.services.UserService;
 import main.web.AnalyticsRestController;
 import main.web.dto.BookingAnalyticsDTO;
 import main.web.dto.EventAnalyticsDTO;
@@ -32,7 +34,10 @@ public class AnalyticsRestControllerApiTest {
 
     @MockitoBean
     private AdminDashboardService adminDashboardService;
-
+    @MockitoBean
+    private JwtService jwtService;
+    @MockitoBean
+    private UserService userService;
     @Test
     @WithMockUser(roles = "ADMIN")
     void testGetDashboard() throws Exception {
