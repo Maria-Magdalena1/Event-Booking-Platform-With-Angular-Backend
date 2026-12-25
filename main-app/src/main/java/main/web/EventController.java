@@ -4,29 +4,22 @@ import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import main.entities.Event;
 import jakarta.validation.Valid;
-import main.entities.Role;
 import main.entities.User;
-import main.exceptions.EventNotFoundException;
 import main.microservices.AnalyticsClient;
 import main.security.EventSecurity;
 import main.security.UserData;
 import main.services.AiService;
 import main.services.UserService;
 import main.web.dto.*;
+import main.web.dto.User.UserDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.ModelAndView;
 import main.services.EventService;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.nio.file.AccessDeniedException;
-import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,8 +27,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
-//@Controller
-//@RequestMapping("/events")
 @RestController
 @RequestMapping("/api/events")
 public class EventController {
@@ -213,35 +204,6 @@ public class EventController {
         return ResponseEntity.ok(eventDTO);
     }
 
-    //@PreAuthorize("@eventSecurity.canEditOrDelete(#id, authentication.principal.userId, authentication.principal.role)")
-    //@GetMapping("/{id}/event-edit")
-    //public ModelAndView showEditForm(@PathVariable UUID id) {
-    //    log.info("Edit form requested for event {}", id);
-    //    Event existingEvent = eventService.findById(id);
-    //    if (existingEvent == null) {
-    //        throw new EventNotFoundException("Event not found");
-    //    }
-//
-    //    EventDTO eventDTO = EventDTO.builder()
-    //            .id(existingEvent.getId())
-    //            .name(existingEvent.getName())
-    //            .description(existingEvent.getDescription())
-    //            .venue(existingEvent.getVenue())
-    //            .location(existingEvent.getLocation())
-    //            .price(existingEvent.getPrice())
-    //            .startDate(existingEvent.getStartDate() != null
-    //                    ? existingEvent.getStartDate().withSecond(0).withNano(0)
-    //                    : null)
-    //            .endDate(existingEvent.getEndDate() != null
-    //                    ? existingEvent.getEndDate().withSecond(0).withNano(0)
-    //                    : null)
-    //            .build();
-    //    ModelAndView mav = new ModelAndView("events/event-edit");
-    //    mav.addObject("event", eventDTO);
-//
-    //    return mav;
-    //}
-
     @PreAuthorize("@eventSecurity.canEditOrDelete(#id, authentication.principal.userId, authentication.principal.role)")
     @PutMapping("/{id}/event-edit")
     public ResponseEntity<?> editEvent(
@@ -275,34 +237,6 @@ public class EventController {
         }
     }
 
-    //@PreAuthorize("@eventSecurity.canEditOrDelete(#id, authentication.principal.userId, authentication.principal.role)")
-    //@PutMapping("/{id}/event-edit")
-    //public ModelAndView editEvent(@PathVariable UUID id,
-    //                              @ModelAttribute("event") @Valid EditEventDTO eventDTO,
-    //                              BindingResult bindingResult,
-    //                              RedirectAttributes redirectAttributes) {
-    //    log.info("User submitted edit for event {}", id);
-//
-    //    if (eventDTO.getStartDate() != null && eventDTO.getEndDate() != null &&
-    //            eventDTO.getEndDate().isBefore(eventDTO.getStartDate())) {
-//
-    //        bindingResult.rejectValue(
-    //                "startDate", "invalidDates", "start date must be before end date");
-    //    }
-//
-    //    if (bindingResult.hasErrors()) {
-    //        log.warn("Validation errors while editing event {}: {}", id, bindingResult.getAllErrors());
-    //        ModelAndView mav = new ModelAndView("events/event-edit");
-    //        mav.addObject("event", eventDTO);
-    //        return mav;
-    //    }
-    //    eventService.update(id, eventDTO);
-    //    log.info("Event {} updated successfully", id);
-//
-    //    redirectAttributes.addFlashAttribute("successMessage", "Event updated successfully!");
-    //    return new ModelAndView("redirect:/events");
-    //}
-
     @Transactional
     @PreAuthorize("@eventSecurity.canEditOrDelete(#id, authentication.principal.userId, authentication.principal.role)")
     @DeleteMapping("/{id}")
@@ -321,18 +255,4 @@ public class EventController {
 
         return ResponseEntity.noContent().build();
     }
-
-//    @Transactional
-//    @PreAuthorize("@eventSecurity.canEditOrDelete(#id, authentication.principal.userId, authentication.principal.role)")
-//    @PostMapping("/{id}/delete")
-//    public String deleteEvent(@PathVariable UUID id, Principal principal) throws AccessDeniedException {
-//        log.info("User {} is attempting to delete event {}", principal.getName(), id);
-//
-//        User currentUser = userService.findByUsername(principal.getName());
-//        eventService.delete(id, currentUser);
-//
-//        log.info("Event {} deleted successfully by user {}", id, principal.getName());
-//        return "redirect:/events";
-//    }
-
 }
