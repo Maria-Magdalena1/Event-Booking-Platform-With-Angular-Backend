@@ -1,4 +1,4 @@
-package main.web.dto;
+package main.web.dto.User;
 
 import lombok.Getter;
 import lombok.Setter;

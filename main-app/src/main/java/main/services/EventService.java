@@ -7,6 +7,7 @@ import main.entities.User;
 import main.exceptions.EventNotFoundException;
 import lombok.RequiredArgsConstructor;
 import main.web.dto.*;
+import main.web.dto.User.UserDTO;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;

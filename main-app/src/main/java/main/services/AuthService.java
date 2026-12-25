@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import main.entities.User;
 import main.security.JwtService;
 import main.web.dto.AuthResponse;
-import main.web.dto.LoginRequest;
+import main.web.dto.User.LoginRequest;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;

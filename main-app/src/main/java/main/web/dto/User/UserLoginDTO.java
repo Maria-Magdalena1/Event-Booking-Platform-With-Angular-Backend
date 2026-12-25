@@ -1,4 +1,4 @@
-package main.web.dto;
+package main.web.dto.User;
 
 import jakarta.validation.constraints.Size;
 import lombok.Data;
