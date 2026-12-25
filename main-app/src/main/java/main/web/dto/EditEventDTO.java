@@ -18,31 +18,21 @@ public class EditEventDTO {
 
     private UUID id;
 
-    @NotBlank
     private String name;
 
-    @NotBlank
     @Size(min = 10, max = 500)
     private String description;
 
-    @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime startDate;
 
-    @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime endDate;
 
-    @NotBlank
     private String venue;
 
-    @NotBlank
     private String location;
 
-    @NotNull
     @PositiveOrZero
     private Double price;
-
-    private Integer totalSeats;
-    private Integer availableSeats;
 }
