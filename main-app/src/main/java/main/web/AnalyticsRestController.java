@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import main.services.AdminDashboardService;
 
 import main.web.dto.*;
+import main.web.dto.User.UserAnalyticsDTO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;

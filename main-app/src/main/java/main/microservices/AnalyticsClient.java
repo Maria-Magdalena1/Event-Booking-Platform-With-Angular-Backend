@@ -1,6 +1,7 @@
 package main.microservices;
 
 import main.web.dto.*;
+import main.web.dto.User.UserAnalyticsDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 

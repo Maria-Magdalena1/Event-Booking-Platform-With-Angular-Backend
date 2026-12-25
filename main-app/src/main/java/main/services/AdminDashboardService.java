@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import main.microservices.AnalyticsClient;
 import main.web.dto.BookingAnalyticsDTO;
 import main.web.dto.EventAnalyticsDTO;
-import main.web.dto.UserAnalyticsDTO;
+import main.web.dto.User.UserAnalyticsDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;

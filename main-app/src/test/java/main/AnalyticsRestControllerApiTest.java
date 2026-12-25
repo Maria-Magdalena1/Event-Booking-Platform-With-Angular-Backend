@@ -4,7 +4,7 @@ import main.services.AdminDashboardService;
 import main.web.AnalyticsRestController;
 import main.web.dto.BookingAnalyticsDTO;
 import main.web.dto.EventAnalyticsDTO;
-import main.web.dto.UserAnalyticsDTO;
+import main.web.dto.User.UserAnalyticsDTO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
