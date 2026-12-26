@@ -149,7 +149,7 @@ public class EventController {
         );
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:[0-9a-fA-F-]{36}}")
     public ResponseEntity<EventDetailsDTO> eventDetails(
             @PathVariable UUID id,
             @AuthenticationPrincipal UserData userData) {
@@ -173,6 +173,8 @@ public class EventController {
                     && eventDTO.getAvailableSeats() > 0;
 
             eventDTO.setCanBook(canBook);
+        } else {
+            eventDTO.setCanBook(false);
         }
 
         return ResponseEntity.ok(eventDTO);
