@@ -104,6 +104,62 @@ public class EventService {
         eventRepository.save(event);
     }
 
+    public void delete(UUID id, User currentUser) throws AccessDeniedException {
+        log.info("User {} attempting to delete event with id {}", currentUser.getUsername(), id);
+
+        Event event = eventRepository.findById(id)
+                .orElseThrow(() -> {
+                    log.warn("Event with id {} not found!", id);
+                    return new EventNotFoundException("Event not found");
+                });
+
+        boolean isAdmin = "ADMIN".equals(currentUser.getRole().toString());
+        boolean isOwner = event.getCreator().getId().equals(currentUser.getId());
+        boolean isActive = event.getAvailableSeats() > 0;
+
+        if (!isAdmin && (!isOwner || !isActive)) {
+            log.warn("Delete denied for user {} on event {}", currentUser.getUsername(), id);
+            throw new AccessDeniedException("You cannot delete this event.");
+        }
+
+        event.setArchived(true);
+        eventRepository.save(event);
+        log.info("Event with id {} deleted successfully by user {}", id, currentUser.getUsername());
+    }
+
+    public List<Event> findEventsByCreator(User user) {
+        return eventRepository.findAllByCreator(user);
+    }
+
+    @Cacheable("upcomingEvents")
+    public List<Event> getUpcomingEvents() {
+        return eventRepository.findAllUpcomingNotArchived(LocalDateTime.now());
+
+    }
+
+    @Transactional
+    @CacheEvict(value = "upcomingEvents", allEntries = true)
+    public void removeExpiredEvents() {
+        List<Event> expiredEvents = eventRepository.findAllByEndDateBeforeAndArchivedFalse(LocalDateTime.now());
+
+        for (Event event : expiredEvents) {
+            event.setArchived(true);
+        }
+
+        eventRepository.saveAll(expiredEvents);
+
+        log.info("Archived {} expired events", expiredEvents.size());
+    }
+
+    public EventAnalyticsDTO mapToAnalytics(Event event) {
+        return new EventAnalyticsDTO(
+                event.getId(),
+                event.getName(),
+                event.getTotalSeats(),
+                event.getPrice()
+        );
+    }
+
     public EventDTO mapToDTO(Event event) {
         UserDTO creatorDto = null;
         if (event.getCreator() != null) {
@@ -176,6 +232,7 @@ public class EventService {
         return EventDetailsDTO.builder()
                 .id(event.getId())
                 .name(event.getName())
+                .description(event.getDescription())
                 .venue(event.getVenue())
                 .location(event.getLocation())
                 .price(event.getPrice())
@@ -184,61 +241,5 @@ public class EventService {
                 .availableSeats(event.getAvailableSeats())
                 .creator(creatorDto)
                 .build();
-    }
-
-    public void delete(UUID id, User currentUser) throws AccessDeniedException {
-        log.info("User {} attempting to delete event with id {}", currentUser.getUsername(), id);
-
-        Event event = eventRepository.findById(id)
-                .orElseThrow(() -> {
-                    log.warn("Event with id {} not found!", id);
-                    return new EventNotFoundException("Event not found");
-                });
-
-        boolean isAdmin = "ADMIN".equals(currentUser.getRole().toString());
-        boolean isOwner = event.getCreator().getId().equals(currentUser.getId());
-        boolean isActive = event.getAvailableSeats() > 0;
-
-        if (!isAdmin && (!isOwner || !isActive)) {
-            log.warn("Delete denied for user {} on event {}", currentUser.getUsername(), id);
-            throw new AccessDeniedException("You cannot delete this event.");
-        }
-
-        event.setArchived(true);
-        eventRepository.save(event);
-        log.info("Event with id {} deleted successfully by user {}", id, currentUser.getUsername());
-    }
-
-    public List<Event> findEventsByCreator(User user) {
-        return eventRepository.findAllByCreator(user);
-    }
-
-    @Cacheable("upcomingEvents")
-    public List<Event> getUpcomingEvents() {
-        return eventRepository.findAllUpcomingNotArchived(LocalDateTime.now());
-
-    }
-
-    @Transactional
-    @CacheEvict(value = "upcomingEvents", allEntries = true)
-    public void removeExpiredEvents() {
-        List<Event> expiredEvents = eventRepository.findAllByEndDateBeforeAndArchivedFalse(LocalDateTime.now());
-
-        for (Event event : expiredEvents) {
-            event.setArchived(true);
-        }
-
-        eventRepository.saveAll(expiredEvents);
-
-        log.info("Archived {} expired events", expiredEvents.size());
-    }
-
-    public EventAnalyticsDTO mapToAnalytics(Event event) {
-        return new EventAnalyticsDTO(
-                event.getId(),
-                event.getName(),
-                event.getTotalSeats(),
-                event.getPrice()
-        );
     }
 }
