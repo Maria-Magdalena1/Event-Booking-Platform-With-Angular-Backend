@@ -24,6 +24,9 @@ public class EventDetailsDTO {
     private String name;
 
     @NotBlank
+    private String description;
+
+    @NotBlank
     private String venue;
 
     @NotBlank
