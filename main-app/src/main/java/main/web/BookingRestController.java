@@ -35,9 +35,9 @@ public class BookingRestController {
         return bookingService.confirmBooking(id);
     }
 
-    @GetMapping("/download/{id}")
-    public ResponseEntity<byte[]> downloadQRCode(@PathVariable UUID id) {
-        Booking booking = bookingService.getBooking(id);
+    @GetMapping("/download/{bookingId}")
+    public ResponseEntity<byte[]> downloadQRCode(@PathVariable UUID bookingId) {
+        Booking booking = bookingService.getBooking(bookingId);
         byte[] qrImage = Base64.getDecoder().decode(booking.getQrCodeBase64());
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"booking.png\"")
