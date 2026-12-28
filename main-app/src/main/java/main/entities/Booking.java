@@ -46,6 +46,8 @@ public class Booking implements Serializable {
     @Column(nullable = false)
     private double totalPrice;
 
+    private String pdfFileName;
+
     @Lob
     private String qrCodeBase64;
 }
