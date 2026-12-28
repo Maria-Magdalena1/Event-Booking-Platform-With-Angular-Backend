@@ -1,4 +1,3 @@
-
 package main.security;
 
 import jakarta.servlet.FilterChain;
@@ -23,6 +22,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserService userService;
+
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getServletPath();
@@ -32,6 +32,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 || path.equals("/api/auth/login")
                 || path.equals("/api/auth/register");
     }
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -68,7 +69,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 System.out.println("4. Token valid: " + valid);
 
 
-               // if (jwtService.isTokenValid(jwt, userDetails)) {
+                // if (jwtService.isTokenValid(jwt, userDetails)) {
                 if (valid) {
 
                     UsernamePasswordAuthenticationToken authentication =

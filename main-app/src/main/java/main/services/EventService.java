@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import main.repositories.EventRepository;
 
 import org.springframework.security.access.AccessDeniedException;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;

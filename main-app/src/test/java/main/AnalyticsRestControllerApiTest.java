@@ -38,6 +38,7 @@ public class AnalyticsRestControllerApiTest {
     private JwtService jwtService;
     @MockitoBean
     private UserService userService;
+
     @Test
     @WithMockUser(roles = "ADMIN")
     void testGetDashboard() throws Exception {
