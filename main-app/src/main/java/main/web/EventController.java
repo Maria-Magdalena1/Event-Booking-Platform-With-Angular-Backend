@@ -92,7 +92,7 @@ public class EventController {
         return ResponseEntity.ok(events);
     }
 
-    @PostMapping("/add-event")
+    @PostMapping("/add")
     public ResponseEntity<?> addEvent(
             @Valid @RequestBody EventDTO eventDTO,
             @AuthenticationPrincipal UserData userData) {
@@ -181,7 +181,7 @@ public class EventController {
     }
 
     @PreAuthorize("@eventSecurity.canEditOrDelete(#id, authentication.principal.userId, authentication.principal.role)")
-    @GetMapping("/{id}/event-edit")
+    @GetMapping("/{id}/edit")
     public ResponseEntity<EventDTO> showEditForm(@PathVariable UUID id) {
 
         log.info("Edit form data requested for event {}", id);
@@ -207,7 +207,7 @@ public class EventController {
     }
 
     @PreAuthorize("@eventSecurity.canEditOrDelete(#id, authentication.principal.userId, authentication.principal.role)")
-    @PutMapping("/{id}/event-edit")
+    @PutMapping("/{id}/edit")
     public ResponseEntity<?> editEvent(
             @PathVariable UUID id,
             @Valid @RequestBody EditEventDTO eventDTO) {

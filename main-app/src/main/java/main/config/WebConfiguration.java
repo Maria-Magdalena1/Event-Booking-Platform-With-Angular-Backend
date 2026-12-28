@@ -17,9 +17,6 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
-import org.springframework.web.filter.HiddenHttpMethodFilter;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @EnableMethodSecurity
@@ -66,13 +63,20 @@ public class WebConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
                         .requestMatchers("/", "/auth/login", "/auth/register", "/events", "/api/auth/**", "/favicon.ico").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/events").permitAll()//shte vidim moje i da go mahna
+                        .requestMatchers(HttpMethod.GET, "/api/events/**").permitAll()//shte vidim moje i da go mahna
                         .requestMatchers(
                                 "/book/**",
                                 "/user/**",
                                 "/profile/**",
                                 "/home"
                         ).authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/bookings/confirm/**").authenticated()
+                        //.requestMatchers("/api/events/add-event").authenticated()
+                        //.requestMatchers("/events/add-event").authenticated()
+                        //.requestMatchers(
+                        //    HttpMethod.POST,
+                        //    "/api/events/add-event"
+                        //).authenticated()
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider)
