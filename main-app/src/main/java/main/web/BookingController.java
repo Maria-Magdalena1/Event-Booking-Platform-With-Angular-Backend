@@ -1,5 +1,6 @@
 package main.web;
 
+import lombok.extern.slf4j.Slf4j;
 import main.entities.Booking;
 import main.entities.Event;
 import main.entities.User;
@@ -11,26 +12,24 @@ import main.exceptions.NotFoundBookingException;
 import main.microservices.AnalyticsClient;
 import main.security.UserData;
 import main.services.*;
-import main.web.dto.BookingAnalyticsDTO;
+import main.web.dto.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.ModelAndView;
-import main.web.dto.CreateBookingDTO;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.security.Principal;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 
-@Controller
+@Slf4j
+@RestController
 @RequiredArgsConstructor
-@RequestMapping("/bookings")
+@RequestMapping("/api/bookings")
 public class BookingController {
 
     private final BookingService bookingService;
@@ -40,73 +39,75 @@ public class BookingController {
     private final BookingReminderService bookingReminderService;
     private final AnalyticsClient analyticsClient;
 
-    @GetMapping("/create/{eventId}")
-    public ModelAndView showBookingForm(@PathVariable UUID eventId,
-                                        @RequestParam(required = false) String from,
-                                        Principal principal) {
-        Event event = eventService.findById(eventId);
-        if (event == null) {
-            return new ModelAndView("redirect:/events");
-        }
-
-        UUID creatorId = event.getCreator() != null ? event.getCreator().getId() : null;
-
-        ModelAndView mav = new ModelAndView("bookings/booking-form");
-        mav.addObject("event", event);
-        mav.addObject("creatorId", creatorId);
-        mav.addObject("booking", new CreateBookingDTO());
-        mav.addObject("backUrl", from != null ? from : "/events");
-        mav.addObject("currentUserId", principal != null ? userService.findByUsername(principal.getName()).getId() : null);
-        return mav;
-    }
-
-    @PutMapping("/create/{eventId}")
-    public ModelAndView createBooking(@PathVariable UUID eventId,
-                                      @ModelAttribute("booking") @Valid CreateBookingDTO bookingDTO,
-                                      BindingResult bindingResult,
-                                      @AuthenticationPrincipal UserData userData) {
+    @PostMapping("/create/{eventId}")
+    public ResponseEntity<?> createBooking(
+            @PathVariable UUID eventId,
+            @Valid @RequestBody CreateBookingDTO bookingDTO,
+            @AuthenticationPrincipal UserData userData) {
 
         Event event = eventService.findById(eventId);
-        ModelAndView mav = new ModelAndView("bookings/booking-form");
 
-        if (bindingResult.hasErrors()) {
-            bindingResult.getAllErrors().forEach(System.out::println);
-            mav.addObject("event", event);
-            return mav;
-        }
+        if (bookingDTO.getSeatsBooked() <= 0 ||
+                bookingDTO.getSeatsBooked() > event.getAvailableSeats()) {
 
-        if (bookingDTO.getSeatsBooked() <= 0 || bookingDTO.getSeatsBooked() > event.getAvailableSeats()) {
-            mav.addObject("seatError", "Invalid number of seats selected.");
-            return mav;
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "Invalid number of seats selected."));
         }
 
         User user = userService.findByUsername(userData.getUsername());
-        Booking booking = bookingService.createBooking(user, event,
-                bookingDTO.getSeatsBooked());
 
-        mav.setViewName("bookings/booking-confirmation");
-        mav.addObject("booking", booking);
-        return mav;
+        Booking booking = bookingService.createBooking(
+                user,
+                event,
+                bookingDTO.getSeatsBooked()
+        );
+
+        BookingResponseDTO response = BookingResponseDTO.builder()
+                .id(booking.getId())
+                .eventId(event.getId())
+                .eventName(event.getName())
+                .seatsBooked(booking.getSeatsBooked())
+                .totalPrice(booking.getTotalPrice())
+                .status(booking.getStatus())
+                .bookedOn(booking.getBookedOn())
+                .build();
+
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/confirm/{bookingId}")
-    public ModelAndView showConfirmation(@PathVariable UUID bookingId) {
+    public ResponseEntity<BookingConfirmationDTO> showConfirmation(
+            @PathVariable UUID bookingId) {
+
         Booking booking = bookingService.getBooking(bookingId);
+
         if (booking == null) {
-            return new ModelAndView("redirect:/events");
+            return ResponseEntity.notFound().build();
         }
-        ModelAndView mav = new ModelAndView("bookings/booking-confirmation");
-        mav.addObject("booking", booking);
-        mav.addObject("event", booking.getEvent());
-        return mav;
+
+        BookingConfirmationDTO dto = bookingService.mapToBookingConfirmationDTO(booking);
+        dto.setGoogleCalendarLink(
+                bookingReminderService.getGoogleCalendarLink(
+                        booking.getEvent().getName(),
+                        "Booking for " + booking.getUser().getName()
+                                + " (" + booking.getUser().getEmail() + ") "
+                                + booking.getEvent().getDescription(),
+                        booking.getEvent().getStartDate(),
+                        booking.getEvent().getEndDate()
+                )
+        );
+
+        dto.setMessage("Your booking details.");
+
+        return ResponseEntity.ok(dto);
     }
 
     @PostMapping("/confirm/{bookingId}")
-    public ModelAndView confirmBooking(@PathVariable UUID bookingId) {
-        ModelAndView mav = new ModelAndView("bookings/booking-status");
+    public ResponseEntity<?> confirmBooking(@PathVariable UUID bookingId) {
 
         try {
             Booking booking = bookingService.confirmBooking(bookingId);
+
             File pdf = pdfService.generateBookingPdf(
                     booking.getUser().getName(),
                     booking.getUser().getEmail(),
@@ -117,10 +118,13 @@ public class BookingController {
                     LocalDateTime.now(),
                     booking.getTotalPrice()
             );
+            booking.setPdfFileName(pdf.getName());
+            bookingService.save(booking);
 
             String googleCalendarLink = bookingReminderService.getGoogleCalendarLink(
                     booking.getEvent().getName(),
-                    "Booking for " + booking.getUser().getName() + " (" + booking.getUser().getEmail() + ") "
+                    "Booking for " + booking.getUser().getName()
+                            + " (" + booking.getUser().getEmail() + ") "
                             + booking.getEvent().getDescription(),
                     booking.getEvent().getStartDate(),
                     booking.getEvent().getEndDate()
@@ -135,61 +139,72 @@ public class BookingController {
 
             analyticsClient.confirmBooking(bookingDTO);
 
-            mav.addObject("message", "Your booking has been confirmed successfully!");
-            mav.addObject("booking", booking);
-            mav.addObject("event", booking.getEvent());
+            BookingConfirmationDTO response = BookingConfirmationDTO.builder()
+                    .bookingId(booking.getId())
+                    .eventId(booking.getEvent().getId())
+                    .eventName(booking.getEvent().getName())
+                    .seatsBooked(booking.getSeatsBooked())
+                    .status(booking.getStatus())
+                    .totalPrice(booking.getTotalPrice())
+                    .pdfFileName(pdf.getName())
+                    .googleCalendarLink(googleCalendarLink)
+                    .message("Your booking has been confirmed successfully!")
+                    .qrCodeBase64(booking.getQrCodeBase64())
+                    .build();
 
-            mav.addObject("pdfFileName", pdf.getName());
-            mav.addObject("googleCalendarLink", googleCalendarLink);
+            return ResponseEntity.ok(response);
 
         } catch (NotFoundBookingException e) {
-            mav.addObject("message", "Booking not found.");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Booking not found."));
+
         } catch (BookingAlreadyConfirmedException e) {
-            mav.addObject("message", "This booking is already confirmed.");
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "This booking is already confirmed."));
+
         } catch (IllegalStateException e) {
-            mav.addObject("message", e.getMessage());
-        } catch (Exception e) {
-            mav.addObject("message", "An unexpected error occurred while confirming the booking");
-        }
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", e.getMessage()));
 
-        return mav;
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of(
+                            "message",
+                            "An unexpected error occurred while confirming the booking."
+                    ));
+        }
     }
 
-    @GetMapping("/cancel/{bookingId}")
-    public ModelAndView showCancelPage(@PathVariable UUID bookingId) {
-        ModelAndView mav = new ModelAndView("bookings/booking-confirmation");
-
-        try {
-            Booking booking = bookingService.cancelBooking(bookingId);
-            mav.addObject("booking", booking);
-            mav.addObject("event", booking.getEvent());
-            mav.addObject("message", "Your booking has been cancelled.");
-        } catch (Exception e) {
-            mav.addObject("message", e.getMessage());
-        }
-
-        return mav;
-    }
-
-    @PostMapping("/cancel/{id}")
-    public ModelAndView cancelBooking(@PathVariable UUID id) {
-        ModelAndView mav = new ModelAndView("bookings/booking-status");
+    @PutMapping("/cancel/{id}")
+    public ResponseEntity<?> cancelBooking(@PathVariable UUID id) {
 
         try {
             Booking booking = bookingService.cancelBooking(id);
-            Event event = booking.getEvent();
 
-            mav.addObject("message", "Your booking has been cancelled successfully.");
-            mav.addObject("booking", booking);
-            mav.addObject("event", event);
+            ConfirmBookingDTO dto = ConfirmBookingDTO.builder()
+                    .bookingId(booking.getId())
+                    .eventName(booking.getEvent().getName())
+                    .seatsBooked(booking.getSeatsBooked())
+                    .status(booking.getStatus())
+                    .build();
+
+            return ResponseEntity.ok(dto);
+
         } catch (NotFoundBookingException e) {
-            mav.addObject("message", "Booking not found.");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Booking not found."));
+
         } catch (BookingAlreadyCancelledException e) {
-            mav.addObject("message", "This booking has already been cancelled.");
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "This booking has already been cancelled."));
+
         } catch (Exception e) {
-            mav.addObject("message", "An unexpected error occurred while cancelling the booking.");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of(
+                            "message",
+                            "An unexpected error occurred while cancelling the booking."
+                    ));
         }
-        return mav;
     }
 
     @GetMapping("/download/{fileName}")
