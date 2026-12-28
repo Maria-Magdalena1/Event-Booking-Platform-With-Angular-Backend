@@ -12,6 +12,7 @@ import main.exceptions.NoAvailableSeatsException;
 import main.exceptions.NotFoundBookingException;
 import lombok.RequiredArgsConstructor;
 import main.web.dto.BookingAnalyticsDTO;
+import main.web.dto.BookingConfirmationDTO;
 import org.springframework.stereotype.Service;
 import main.repositories.BookingRepository;
 
@@ -46,11 +47,11 @@ public class BookingService {
                 .status(BookingStatus.PENDING)
                 .build();
 
-        bookingRepository.save(booking);
+        Booking savedBooking = bookingRepository.save(booking);
         eventService.save(event);
+        log.info("Booking created successfully with id {}", savedBooking.getId());
 
-        log.info("Booking created successfully with id {}", booking.getId());
-        return booking;
+        return savedBooking;
     }
 
     @Transactional
@@ -148,4 +149,16 @@ public class BookingService {
         return dto;
     }
 
+    public BookingConfirmationDTO mapToBookingConfirmationDTO(Booking booking) {
+        return BookingConfirmationDTO.builder()
+                .bookingId(booking.getId())
+                .eventId(booking.getEvent().getId())
+                .eventName(booking.getEvent().getName())
+                .seatsBooked(booking.getSeatsBooked())
+                .status(booking.getStatus())
+                .totalPrice(booking.getTotalPrice())
+                .pdfFileName(booking.getPdfFileName())
+                .qrCodeBase64(booking.getQrCodeBase64())
+                .build();
+    }
 }
