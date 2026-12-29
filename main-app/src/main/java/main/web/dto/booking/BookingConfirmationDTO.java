@@ -1,4 +1,4 @@
-package main.web.dto;
+package main.web.dto.booking;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

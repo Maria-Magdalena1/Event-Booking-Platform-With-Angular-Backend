@@ -11,8 +11,8 @@ import main.exceptions.BookingAlreadyConfirmedException;
 import main.exceptions.NoAvailableSeatsException;
 import main.exceptions.NotFoundBookingException;
 import lombok.RequiredArgsConstructor;
-import main.web.dto.BookingAnalyticsDTO;
-import main.web.dto.BookingConfirmationDTO;
+import main.web.dto.booking.BookingAnalyticsDTO;
+import main.web.dto.booking.BookingConfirmationDTO;
 import org.springframework.stereotype.Service;
 import main.repositories.BookingRepository;
 

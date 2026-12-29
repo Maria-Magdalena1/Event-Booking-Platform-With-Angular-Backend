@@ -1,4 +1,4 @@
-package main.web.dto.User;
+package main.web.dto.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

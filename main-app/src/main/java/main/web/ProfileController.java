@@ -11,19 +11,19 @@ import main.services.BookingService;
 import main.services.EventService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import main.services.UserService;
-import main.web.dto.User.UserDTO;
+import main.web.dto.user.UserDTO;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@Controller
+//@Controller
+@RestController
 @RequestMapping("/user")
 @AllArgsConstructor
 public class ProfileController {

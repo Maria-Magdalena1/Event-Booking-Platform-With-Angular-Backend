@@ -7,7 +7,7 @@ import main.entities.User;
 import main.services.BookingService;
 import main.services.EventService;
 import main.services.UserService;
-import main.web.dto.BookingAnalyticsDTO;
+import main.web.dto.booking.BookingAnalyticsDTO;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,10 +30,10 @@ public class BookingRestController {
         return bookingService.createBooking(user, event, dto.getSeatsBooked());
     }
 
-    @PostMapping("/confirm/{id}")
-    public Booking confirmBooking(@PathVariable UUID id) {
-        return bookingService.confirmBooking(id);
-    }
+    //@PostMapping("/confirm/{id}")
+    //public Booking confirmBooking(@PathVariable UUID id) {
+    //    return bookingService.confirmBooking(id);
+    //}
 
     @GetMapping("/download/{bookingId}")
     public ResponseEntity<byte[]> downloadQRCode(@PathVariable UUID bookingId) {

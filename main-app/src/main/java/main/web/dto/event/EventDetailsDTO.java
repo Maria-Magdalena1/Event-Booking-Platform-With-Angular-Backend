@@ -1,11 +1,14 @@
-package main.web.dto;
+package main.web.dto.event;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import main.web.dto.User.UserDTO;
+import main.web.dto.user.UserDTO;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -14,24 +17,14 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class EventDTO {
-
+public class EventDetailsDTO {
     private UUID id;
 
     @NotBlank
     private String name;
 
     @NotBlank
-    @Size(min = 20, max = 500)
     private String description;
-
-    @NotNull
-    @Future(message = "Start date must be in the future")
-    private LocalDateTime startDate;
-
-    @NotNull
-    @Future(message = "End date must be in the future")
-    private LocalDateTime endDate;
 
     @NotBlank
     private String venue;
@@ -43,16 +36,16 @@ public class EventDTO {
     @PositiveOrZero
     private double price;
 
-    @Positive
     @NotNull
-    private int totalSeats;
+    @Future(message = "Start date must be in the future")
+    private LocalDateTime startDate;
+
+    @NotNull
+    @Future(message = "End date must be in the future")
+    private LocalDateTime endDate;
 
     private Integer availableSeats;
 
     private UserDTO creator;
-
     private boolean canBook;
-
-    private boolean canEditDelete;
-
 }

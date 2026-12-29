@@ -10,15 +10,15 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import main.exceptions.UsernameTakenException;
 import main.security.UserData;
-import main.web.dto.User.UserAnalyticsDTO;
+import main.web.dto.user.UserAnalyticsDTO;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import main.repositories.UserRepository;
-import main.web.dto.User.UserDTO;
-import main.web.dto.User.UserRegistrationDTO;
+import main.web.dto.user.UserDTO;
+import main.web.dto.user.UserRegistrationDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;

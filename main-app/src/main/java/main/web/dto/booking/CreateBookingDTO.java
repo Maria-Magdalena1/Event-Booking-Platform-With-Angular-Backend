@@ -1,4 +1,4 @@
-package main.web.dto;
+package main.web.dto.booking;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;

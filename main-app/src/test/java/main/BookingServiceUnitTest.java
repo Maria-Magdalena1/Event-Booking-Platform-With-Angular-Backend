@@ -9,7 +9,7 @@ import main.repositories.BookingRepository;
 import main.services.BookingService;
 import main.services.EventService;
 import main.services.QRCodeService;
-import main.web.dto.BookingAnalyticsDTO;
+import main.web.dto.booking.BookingAnalyticsDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

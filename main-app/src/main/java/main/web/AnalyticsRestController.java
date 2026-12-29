@@ -3,8 +3,9 @@ package main.web;
 import lombok.RequiredArgsConstructor;
 import main.services.AdminDashboardService;
 
-import main.web.dto.*;
-import main.web.dto.User.UserAnalyticsDTO;
+import main.web.dto.booking.BookingAnalyticsDTO;
+import main.web.dto.event.EventAnalyticsDTO;
+import main.web.dto.user.UserAnalyticsDTO;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;

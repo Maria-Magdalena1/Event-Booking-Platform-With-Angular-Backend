@@ -12,7 +12,7 @@ import main.exceptions.NotFoundBookingException;
 import main.microservices.AnalyticsClient;
 import main.security.UserData;
 import main.services.*;
-import main.web.dto.*;
+import main.web.dto.booking.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

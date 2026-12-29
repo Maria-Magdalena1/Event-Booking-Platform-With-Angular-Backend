@@ -4,7 +4,7 @@ import main.entities.User;
 import main.security.UserData;
 import main.services.EventService;
 import main.services.UserService;
-import main.web.dto.EventDTO;
+import main.web.dto.event.EventDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

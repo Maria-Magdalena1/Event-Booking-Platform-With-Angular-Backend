@@ -1,4 +1,4 @@
-package main.web.dto;
+package main.web.dto.event;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,10 +9,9 @@ import java.util.UUID;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class BookingAnalyticsDTO {
+public class EventAnalyticsDTO {
     private UUID id;
-    private UUID eventId;
-    private UUID userId;
-    private int seatsBooked;
+    private String name;
+    private int totalSeats;
     private double price;
 }

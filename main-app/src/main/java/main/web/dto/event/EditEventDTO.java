@@ -1,4 +1,4 @@
-package main.web.dto;
+package main.web.dto.event;
 
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
