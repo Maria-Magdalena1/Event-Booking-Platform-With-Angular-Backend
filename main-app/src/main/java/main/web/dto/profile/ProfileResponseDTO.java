@@ -4,9 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import main.web.dto.BookingDTO;
+import main.web.dto.booking.BookingProfileDTO;
 import main.web.dto.event.EventPageDTO;
 import main.web.dto.user.UserDTO;
+import main.web.dto.user.UserProfileDTO;
 
 import java.util.List;
 
@@ -16,8 +17,8 @@ import java.util.List;
 @NoArgsConstructor
 public class ProfileResponseDTO {
     private UserDTO user;
-    private List<EventPageDTO> createdEvents;
-    private List<BookingDTO> bookings;
+    private List<EventProfileDTO> createdEvents;
+    private List<BookingProfileDTO> bookings;
     private boolean isAdmin;
-    private List<UserDTO> allUsers;
+    private List<UserProfileDTO> allUsers;
 }
