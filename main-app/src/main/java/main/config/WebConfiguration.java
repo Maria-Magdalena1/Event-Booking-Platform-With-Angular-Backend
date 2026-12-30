@@ -71,12 +71,6 @@ public class WebConfiguration {
                                 "/home"
                         ).authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/bookings/confirm/**").authenticated()
-                        //.requestMatchers("/api/events/add-event").authenticated()
-                        //.requestMatchers("/events/add-event").authenticated()
-                        //.requestMatchers(
-                        //    HttpMethod.POST,
-                        //    "/api/events/add-event"
-                        //).authenticated()
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider)
