@@ -42,4 +42,3 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
-```
