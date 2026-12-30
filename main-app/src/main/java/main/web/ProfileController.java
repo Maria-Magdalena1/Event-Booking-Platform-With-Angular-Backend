@@ -2,29 +2,28 @@ package main.web;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import main.entities.Booking;
-import main.entities.Event;
 import main.entities.Role;
 import main.entities.User;
 import main.security.UserData;
 import main.services.BookingService;
 import main.services.EventService;
+import main.web.dto.booking.BookingProfileDTO;
+import main.web.dto.profile.EditProfileDTO;
+import main.web.dto.profile.EventProfileDTO;
+import main.web.dto.profile.ProfileResponseDTO;
+import main.web.dto.user.UserProfileDTO;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.ModelAndView;
 import main.services.UserService;
 import main.web.dto.user.UserDTO;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
-//@Controller
 @RestController
-@RequestMapping("/user")
+@RequestMapping("api/user")
 @AllArgsConstructor
 public class ProfileController {
 
@@ -34,56 +33,81 @@ public class ProfileController {
 
     @GetMapping("/profile")
     @PreAuthorize("isAuthenticated()")
-    public ModelAndView viewProfile(@AuthenticationPrincipal UserData userData) {
+    public ResponseEntity<ProfileResponseDTO> viewProfile(
+            @AuthenticationPrincipal UserData userData) {
+
         User user = userService.findById(userData.getUserId());
 
-        List<Event> createdEvents = eventService.findEventsByCreator(user);
-        List<Booking> bookings = bookingService.findByUser(user);
-        ModelAndView mav = new ModelAndView("users/profile");
-        mav.addObject("user", user);
-        mav.addObject("createdEvents", createdEvents);
-        mav.addObject("bookings", bookings);
-        mav.addObject("isAdmin", user.getRole() == Role.ADMIN);
+        List<EventProfileDTO> createdEvents = eventService.findEventsByCreator(user)
+                .stream()
+                .map(eventService::mapToEventProfileDTO)
+                .toList();
 
-        if (user.getRole() == Role.ADMIN) {
-            List<User> allUsers = userService.findAllUsers()
+        List<BookingProfileDTO> bookings = bookingService.findByUser(user)
+                .stream()
+                .map(bookingService::mapToProfileDTO)
+                .toList();
+
+        boolean isAdmin = user.getRole() == Role.ADMIN;
+
+        List<UserProfileDTO> allUsers = null;
+
+        if (isAdmin) {
+            allUsers = userService.findAllUsers()
                     .stream()
                     .filter(u -> !u.getId().equals(user.getId()))
-                    .collect(Collectors.toList());
-
-            mav.addObject("allUsers", allUsers);
+                    .map(userService::mapToProfileDTO)
+                    .toList();
         }
-        return mav;
+
+        ProfileResponseDTO response = ProfileResponseDTO.builder()
+                .user(userService.mapToDTO(user))
+                .createdEvents(createdEvents)
+                .bookings(bookings)
+                .isAdmin(isAdmin)
+                .allUsers(allUsers)
+                .build();
+
+        return ResponseEntity.ok(response);
     }
 
-    @GetMapping("profile/edit")
-    public ModelAndView showEditProfile(@AuthenticationPrincipal UserData userData) {
-        UserDTO user = userService.mapToDTO(userService.findById(userData.getUserId()));
+    @GetMapping("/profile/edit")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<EditProfileDTO> showEditProfile(
+            @AuthenticationPrincipal UserData userData) {
+
+        EditProfileDTO user = userService.mapToProfileEditDTO(
+                userService.findById(userData.getUserId())
+        );
         if (user.getName() == null) user.setName("");
         if (user.getAge() == null) user.setAge(0);
-        return new ModelAndView("users/edit-profile", "user", user);
+
+        return ResponseEntity.ok(user);
     }
 
-    @PutMapping("profile/edit")
-    public ModelAndView editProfile(@ModelAttribute("user") @Valid UserDTO userDTO,
-                                    BindingResult bindingResult,
-                                    RedirectAttributes redirectAttributes) {
+    @PutMapping("/profile/edit")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<UserDTO> editProfile(
+            @Valid @RequestBody UserDTO userDTO,
+            @AuthenticationPrincipal UserData userData) {
 
-        if (bindingResult.hasErrors()) {
-            ModelAndView mav = new ModelAndView("users/edit-profile");
-            mav.addObject("user", userDTO);
-            return mav;
-        }
+        UUID userId = userData.getUserId();
 
-        userService.update(userDTO.getId(), userDTO);
-        redirectAttributes.addFlashAttribute("message", "User updated successfully");
-        return new ModelAndView("redirect:/user/profile");
+        userService.update(userId, userDTO);
+
+        UserDTO updatedUser = userService.mapToDTO(
+                userService.findById(userId)
+        );
+
+        return ResponseEntity.ok(updatedUser);
     }
 
     @PostMapping("/block/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public String toggleBlockUser(@PathVariable UUID userId) {
+    public ResponseEntity<Void> toggleBlockUser(@PathVariable UUID userId) {
+
         userService.toggleBlockUser(userId);
-        return "redirect:/user/profile";
+
+        return ResponseEntity.noContent().build();
     }
 }
