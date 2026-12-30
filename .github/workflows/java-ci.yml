@@ -1,11 +1,10 @@
-
-name: Java CI for all modules
+name: Java CI - Main App
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build:
@@ -36,10 +35,6 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build and install microservice
-        run: mvn clean install
-        working-directory: microservice
-
       - name: Build main app
         run: mvn clean test
         working-directory: main-app
@@ -47,3 +42,4 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
+```
