@@ -13,6 +13,7 @@ import main.exceptions.NotFoundBookingException;
 import lombok.RequiredArgsConstructor;
 import main.web.dto.booking.BookingAnalyticsDTO;
 import main.web.dto.booking.BookingConfirmationDTO;
+import main.web.dto.booking.BookingProfileDTO;
 import org.springframework.stereotype.Service;
 import main.repositories.BookingRepository;
 
@@ -159,6 +160,15 @@ public class BookingService {
                 .totalPrice(booking.getTotalPrice())
                 .pdfFileName(booking.getPdfFileName())
                 .qrCodeBase64(booking.getQrCodeBase64())
+                .build();
+    }
+
+    public BookingProfileDTO mapToProfileDTO(Booking booking) {
+        return BookingProfileDTO.builder()
+                .event(eventService.mapToEventProfileDTO(booking.getEvent()))
+                .bookedOn(booking.getBookedOn())
+                .seatsBooked(booking.getSeatsBooked())
+                .status(booking.getStatus())
                 .build();
     }
 }

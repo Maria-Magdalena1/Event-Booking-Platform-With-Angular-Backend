@@ -10,7 +10,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import main.exceptions.UsernameTakenException;
 import main.security.UserData;
+import main.web.dto.profile.EditProfileDTO;
 import main.web.dto.user.UserAnalyticsDTO;
+import main.web.dto.user.UserProfileDTO;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -99,6 +101,26 @@ public class UserService implements UserDetailsService {
         return userAnalyticsDTO;
     }
 
+    public UserProfileDTO mapToProfileDTO(User user) {
+        return UserProfileDTO.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .name(user.getName())
+                .age(user.getAge())
+                .createdAt(user.getCreatedAt())
+                .role(user.getRole().name())
+                .active(user.getActive())
+                .build();
+    }
+
+    public EditProfileDTO mapToProfileEditDTO(User user) {
+        return EditProfileDTO.builder()
+                .name(user.getName())
+                .age(user.getAge())
+                .build();
+    }
+
     @Transactional
     public void update(UUID id, @Valid UserDTO userDTO) {
         log.info("Updating user with id: {}", id);
@@ -152,5 +174,4 @@ public class UserService implements UserDetailsService {
     public List<User> findAllUsers() {
         return userRepository.findAll();
     }
-
 }

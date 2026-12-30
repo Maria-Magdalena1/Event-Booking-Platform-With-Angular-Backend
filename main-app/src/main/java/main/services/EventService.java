@@ -7,6 +7,7 @@ import main.entities.User;
 import main.exceptions.EventNotFoundException;
 import lombok.RequiredArgsConstructor;
 import main.web.dto.event.*;
+import main.web.dto.profile.EventProfileDTO;
 import main.web.dto.user.UserDTO;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -241,6 +242,17 @@ public class EventService {
                 .endDate(event.getEndDate())
                 .availableSeats(event.getAvailableSeats())
                 .creator(creatorDto)
+                .build();
+    }
+
+    public EventProfileDTO mapToEventProfileDTO(Event event) {
+        return EventProfileDTO.builder()
+                .id(event.getId())
+                .name(event.getName())
+                .startDate(event.getStartDate())
+                .endDate(event.getEndDate())
+                .totalSeats(event.getTotalSeats())
+                .availableSeats(event.getAvailableSeats())
                 .build();
     }
 }
