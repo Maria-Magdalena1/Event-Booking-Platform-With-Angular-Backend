@@ -27,7 +27,7 @@ public class AuthController {
     private final AnalyticsClient analyticsClient;
 
     @PostMapping("/login")
-    public AuthResponse login(@RequestBody LoginRequest loginRequest) {
+    public AuthResponse login(@Valid @RequestBody LoginRequest loginRequest) {
         return authService.login(loginRequest);
     }
 
